@@ -65,7 +65,9 @@
                 <a href="{{ route('dashboard') }}" class="flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-xl text-slate-600 hover:bg-slate-50 hover:text-orange-600 transition-colors {{ request()->routeIs('dashboard') ? 'sidebar-active shadow-sm' : '' }}">
                     <i class="bi bi-grid-1x2-fill text-lg"></i> Dashboard
                 </a>
-
+                <a href="{{ route('client-types.index') }}" class="flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-xl text-slate-600 hover:bg-slate-50 hover:text-orange-600 transition-colors {{ request()->routeIs('client-types.*') ? 'sidebar-active shadow-sm' : '' }}">
+                    <i class="bi bi-pin-map-fill text-lg"></i> Map Pin Types
+                </a>
                 <a href="{{ route('clients.index') }}" class="flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-xl text-slate-600 hover:bg-slate-50 hover:text-orange-600 transition-colors {{ request()->routeIs('clients.*') ? 'sidebar-active shadow-sm' : '' }}">
                     <i class="bi bi-people-fill text-lg"></i> Client Management
                 </a>

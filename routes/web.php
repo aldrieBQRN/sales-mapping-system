@@ -19,11 +19,10 @@ Route::get('/fix-site', function () {
 
 // --- Public Routes (No Login Required) ---
 
-// 1. ROOT URL (Now shows the Map immediately)
-// This makes https://salesmapping.page.gd load the map directly.
+// 1. ROOT URL
 Route::get('/', [MapController::class, 'index'])->name('map.index');
 
-// 2. PUBLIC MAP API (Required for the map to fetch pins)
+// 2. PUBLIC MAP API
 Route::get('/api/locations', [MapController::class, 'getLocations'])->name('api.locations');
 
 // --- Authentication Routes ---
@@ -49,6 +48,8 @@ Route::middleware('auth')->group(function () {
     // 2. Client Management
     Route::get('clients/export-pdf', [ClientController::class, 'exportPdf'])->name('clients.export.pdf');
     Route::resource('clients', ClientController::class);
+
+    Route::resource('client-types', \App\Http\Controllers\ClientTypeController::class)->except(['create', 'show', 'edit']);
 
     // 3. Profile Management
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');

@@ -1,4 +1,9 @@
 @forelse($clients as $client)
+    @php
+        // Fallback to slate gray if the type color is missing/deleted
+        $pinColor = $client->type_color ?? '#64748b';
+    @endphp
+
     {{-- Card View (Visible < LG) --}}
     <tr class="block lg:hidden bg-white rounded-xl shadow-sm border border-slate-200 hover:shadow-md transition-shadow mb-4 last:mb-0">
         <td class="block p-0 w-full">
@@ -20,7 +25,8 @@
             <div class="p-4 grid grid-cols-2 gap-4">
                 <div>
                     <span class="text-[10px] font-bold text-slate-400 uppercase block mb-1">Category</span>
-                    <span class="inline-block px-2 py-1 rounded text-xs font-semibold {{ $client->client_type == 'DepEd' ? 'bg-red-50 text-red-600' : 'bg-blue-50 text-blue-600' }}">
+                    <span class="inline-block px-2 py-1 rounded text-xs font-semibold border"
+                          style="background-color: {{ $pinColor }}15; color: {{ $pinColor }}; border-color: {{ $pinColor }}40;">
                         {{ $client->client_type }}
                     </span>
                 </div>
@@ -59,7 +65,8 @@
             </div>
         </td>
         <td class="px-6 py-4 whitespace-nowrap">
-            <span class="px-2.5 py-1 rounded-md text-xs font-bold border {{ $client->client_type == 'DepEd' ? 'bg-red-50 text-red-600 border-red-100' : 'bg-blue-50 text-blue-600 border-blue-100' }}">
+            <span class="px-2.5 py-1 rounded-md text-xs font-bold border"
+                  style="background-color: {{ $pinColor }}15; color: {{ $pinColor }}; border-color: {{ $pinColor }}40;">
                 {{ $client->client_type }}
             </span>
         </td>

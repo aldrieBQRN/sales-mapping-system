@@ -22,10 +22,9 @@
         table.data td { border-bottom: 1px solid #eee; padding: 8px 10px; }
         table.data tr:nth-child(even) { background-color: #f9fafb; }
 
-        /* Badges */
-        .badge { display: inline-block; padding: 2px 6px; border-radius: 3px; font-size: 9px; font-weight: bold; }
-        .badge-deped { background-color: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
-        .badge-gov { background-color: #eff6ff; color: #2563eb; border: 1px solid #bfdbfe; }
+        /* DYNAMIC Badges */
+        .badge { display: inline-block; padding: 4px 8px; border-radius: 4px; font-size: 10px; font-weight: bold; border-width: 1px; border-style: solid; }
+
         .status-active { color: #16a34a; font-weight: bold; }
         .status-inactive { color: #9ca3af; }
 
@@ -76,10 +75,13 @@
         </thead>
         <tbody>
             @foreach($clients as $client)
+            @php
+                $pinColor = $client->type_color ?? '#64748b'; // Fallback to gray if not found
+            @endphp
             <tr>
                 <td><strong>{{ $client->name }}</strong></td>
                 <td>
-                    <span class="badge {{ $client->client_type == 'DepEd' ? 'badge-deped' : 'badge-gov' }}">
+                    <span class="badge" style="background-color: {{ $pinColor }}15; color: {{ $pinColor }}; border-color: {{ $pinColor }}40;">
                         {{ $client->client_type }}
                     </span>
                 </td>

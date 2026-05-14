@@ -78,10 +78,10 @@
                 </div>
             @endif
 
-            <form method="POST" action="{{ route('password.store') }}" class="space-y-5">
+            <form method="POST" action="{{ route('password.update') }}" class="space-y-5">
                 @csrf
 
-                <input type="hidden" name="token" value="{{ $request->route('token') }}">
+                <input type="hidden" name="token" value="{{ request()->route('token') }}">
 
                 <div class="space-y-1.5">
                     <label class="block text-xs font-bold text-slate-500 uppercase ml-1">Email Address</label>
@@ -89,7 +89,7 @@
                         <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
                             <i class="bi bi-envelope text-slate-400 group-focus-within:text-orange-500 transition-colors"></i>
                         </div>
-                        <input type="email" name="email" value="{{ old('email', $request->email) }}" required autofocus
+                        <input type="email" name="email" value="{{ old('email', request()->email) }}" required autofocus
                             class="w-full h-12 pl-11 pr-4 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-orange-500 focus:ring-2 focus:ring-orange-100 outline-none transition-all text-sm font-medium placeholder:text-slate-400"
                             placeholder="name@company.com">
                     </div>

@@ -3,48 +3,52 @@
 namespace App\Http\Controllers;
 
 use App\Models\Client;
+use App\Models\ClientType;
 use Illuminate\Http\Request;
 use Barryvdh\DomPDF\Facade\Pdf;
 
 class ClientController extends Controller
 {
-    // Don't forget to import Request at the top if it's missing
-
-
     public function index(Request $request)
     {
-        $query = Client::latest();
+        // Join client_types to dynamically fetch the custom color_code
+        $query = Client::leftJoin('client_types', 'clients.client_type', '=', 'client_types.name')
+            ->select('clients.*', 'client_types.color_code as type_color')
+            ->latest('clients.created_at');
 
         // 1. Text Search (Name or City)
         if ($request->filled('search')) {
             $search = $request->search;
             $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")
-                    ->orWhere('city', 'like', "%{$search}%");
+                $q->where('clients.name', 'like', "%{$search}%")
+                    ->orWhere('clients.city', 'like', "%{$search}%");
             });
         }
 
         // 2. Category Filter (Exact Match)
         if ($request->filled('category')) {
-            $query->where('client_type', $request->category);
+            $query->where('clients.client_type', $request->category);
         }
 
         // 3. Region Filter (Exact Match)
         if ($request->filled('region')) {
-            $query->where('region', $request->region);
+            $query->where('clients.region', $request->region);
         }
 
         // Append all current query parameters (search, category, region) to pagination links
         $clients = $query->paginate(10)->withQueryString();
 
-        return view('clients.index', compact('clients'));
+        // Fetch types for the dropdown filter
+        $clientTypes = ClientType::orderBy('name', 'asc')->get();
+
+        return view('clients.index', compact('clients', 'clientTypes'));
     }
 
     public function store(Request $request)
     {
         $request->validate([
             'name' => 'required|string|max:255',
-            'client_type' => 'required|string', // Changed to match your DB
+            'client_type' => 'required|string',
             'region' => 'required|string',
             'city' => 'required|string',
             'latitude' => 'required|numeric',
@@ -56,32 +60,6 @@ class ClientController extends Controller
         return redirect()->back()->with('success', 'Client added successfully!');
     }
 
-    public function destroy($id)
-    {
-        Client::destroy($id);
-        return redirect()->back()->with('success', 'Client removed.');
-    }
-
-    // This feeds your Map
-    public function getLocations()
-    {
-        $clients = Client::where('status', 'active')->get(); // Only get active clients
-
-        // Transform data so your existing map.blade.php understands it
-        $data = $clients->map(function ($c) {
-            return [
-                'name' => $c->name,
-                'type' => $c->client_type, // MAPS DB 'client_type' TO JS 'type'
-                'city' => $c->city,
-                'region' => $c->region,
-                'coords' => [$c->latitude, $c->longitude]
-            ];
-        });
-
-        return response()->json($data);
-    }
-
-    // Add this method inside your ClientController class
     public function update(Request $request, $id)
     {
         $client = Client::findOrFail($id);
@@ -100,36 +78,60 @@ class ClientController extends Controller
         return redirect()->back()->with('success', 'Client details updated successfully!');
     }
 
-    // Add this method inside your ClientController class
+    public function destroy($id)
+    {
+        Client::destroy($id);
+        return redirect()->back()->with('success', 'Client removed.');
+    }
+
+    // This feeds your Map
+    public function getLocations()
+    {
+        $clients = Client::where('status', 'active')->get();
+
+        $data = $clients->map(function ($c) {
+            return [
+                'name' => $c->name,
+                'type' => $c->client_type,
+                'city' => $c->city,
+                'region' => $c->region,
+                'coords' => [$c->latitude, $c->longitude]
+            ];
+        });
+
+        return response()->json($data);
+    }
+
     public function locations()
     {
-        // Returns JSON data for the map pins
         return response()->json(\App\Models\Client::all());
     }
 
     public function exportPdf(Request $request)
     {
-        $query = Client::query();
+        // Join client_types so the PDF gets the dynamic colors too!
+        $query = Client::leftJoin('client_types', 'clients.client_type', '=', 'client_types.name')
+            ->select('clients.*', 'client_types.color_code as type_color');
 
-        // 1. Apply Filters (Same as Index/CSV)
+        // 1. Apply Filters
         if ($request->has('search') && $request->search != '') {
             $search = $request->search;
             $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")
-                    ->orWhere('city', 'like', "%{$search}%")
-                    ->orWhere('region', 'like', "%{$search}%");
+                $q->where('clients.name', 'like', "%{$search}%")
+                    ->orWhere('clients.city', 'like', "%{$search}%")
+                    ->orWhere('clients.region', 'like', "%{$search}%");
             });
         }
 
         if ($request->has('category') && $request->category != '') {
-            $query->where('client_type', $request->category);
+            $query->where('clients.client_type', $request->category);
         }
 
         if ($request->has('region') && $request->region != '') {
-            $query->where('region', $request->region);
+            $query->where('clients.region', $request->region);
         }
 
-        $clients = $query->orderBy('name', 'asc')->get();
+        $clients = $query->orderBy('clients.name', 'asc')->get();
 
         // 2. Generate PDF
         $pdf = Pdf::loadView('clients.pdf', [

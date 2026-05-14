@@ -27,19 +27,22 @@
                     <i class="bi bi-search absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-orange-500 transition-colors"></i>
                     <input type="text" id="searchInput"
                         class="h-11 w-full pl-10 pr-4 rounded-xl border border-slate-200 bg-slate-50/50 text-sm focus:bg-white focus:border-orange-500 focus:ring-2 focus:ring-orange-100 outline-none transition-all placeholder:text-slate-400"
-                        placeholder="Search clients..." oninput="debounceSearch()" autocomplete="off">
+                        placeholder="Search clients..." value="{{ request('search') }}" oninput="debounceSearch()" autocomplete="off">
                 </div>
 
                 <div class="md:col-span-1 lg:col-span-5 grid grid-cols-2 gap-2">
                     <select id="filterCategory" onchange="performSearch()" class="h-11 w-full px-3 rounded-xl border border-slate-200 text-sm bg-white focus:border-orange-500 focus:ring-2 focus:ring-orange-100 outline-none cursor-pointer hover:border-orange-300 transition-colors">
                         <option value="">Type: All</option>
-                        <option value="DepEd">DepEd</option>
-                        <option value="Government">Government</option>
+                        @foreach($clientTypes as $type)
+                            <option value="{{ $type->name }}" {{ request('category') == $type->name ? 'selected' : '' }}>
+                                {{ $type->name }}
+                            </option>
+                        @endforeach
                     </select>
 
                     <select id="filterRegion" onchange="performSearch()" class="h-11 w-full px-3 rounded-xl border border-slate-200 text-sm bg-white focus:border-orange-500 focus:ring-2 focus:ring-orange-100 outline-none cursor-pointer hover:border-orange-300 transition-colors">
                         <option value="">Region: All</option>
-                    </select>
+                        </select>
                 </div>
 
                 <div class="md:col-span-1 lg:col-span-3 flex gap-2">
@@ -153,7 +156,14 @@
 
     const filterReg = document.getElementById('filterRegion');
     if(filterReg.options.length <= 1) {
-        phRegions.forEach(r => { let opt = document.createElement('option'); opt.value = r; opt.text = r; filterReg.appendChild(opt); });
+        phRegions.forEach(r => {
+            let opt = document.createElement('option');
+            opt.value = r;
+            opt.text = r;
+            // Retain selected region filter on pagination/reload
+            if (r === "{{ request('region') }}") opt.selected = true;
+            filterReg.appendChild(opt);
+        });
     }
 
     function setupMap(id, callback) {

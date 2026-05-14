@@ -30,8 +30,9 @@
                                         <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Type</label>
                                         <select name="client_type" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-orange-500 focus:ring-2 focus:ring-orange-100 outline-none text-sm bg-white" required>
                                             <option value="" disabled selected>Select</option>
-                                            <option value="DepEd">DepEd</option>
-                                            <option value="Government">Government</option>
+                                            @foreach($clientTypes as $type)
+                                                <option value="{{ $type->name }}">{{ $type->name }}</option>
+                                            @endforeach
                                         </select>
                                     </div>
                                     <div>
@@ -115,8 +116,10 @@
                                     <div>
                                         <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Type</label>
                                         <select name="client_type" id="edit_type" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-orange-500 focus:ring-2 focus:ring-orange-100 outline-none text-sm bg-white" required>
-                                            <option value="DepEd">DepEd</option>
-                                            <option value="Government">Government</option>
+                                            <option value="" disabled>Select</option>
+                                            @foreach($clientTypes as $type)
+                                                <option value="{{ $type->name }}">{{ $type->name }}</option>
+                                            @endforeach
                                         </select>
                                     </div>
                                     <div>

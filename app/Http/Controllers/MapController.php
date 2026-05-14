@@ -4,31 +4,27 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use App\Http\Resources\ClientMapResource;
+
 
 class MapController extends Controller
 {
     public function index()
     {
-        // We only need to count the clients now
         $totalClients = DB::table('clients')->count();
-
-        // Remove 'totalSales' from the compact() list
-        return view('map', compact('totalClients'));
+        $clientTypes = \App\Models\ClientType::all(); // Pass dynamic types to map
+        return view('map', compact('totalClients', 'clientTypes'));
     }
-    // app/Http/Controllers/MapController.php
 
     public function getLocations(Request $request)
     {
         $query = DB::table('clients')
-            ->where('status', 'active')
-            ->whereIn('client_type', ['DepEd', 'Government']);
+            ->leftJoin('client_types', 'clients.client_type', '=', 'client_types.name')
+            ->where('clients.status', 'active')
+            ->select('clients.*', 'client_types.color_code');
 
         $clients = $query->get();
 
         return $clients->map(function ($client) {
-            $color = ($client->client_type === 'DepEd') ? '#dc2626' : '#2563eb';
-
             return [
                 'id' => $client->id,
                 'name' => $client->name,
@@ -37,8 +33,8 @@ class MapController extends Controller
                 'city' => $client->city,
                 'coords' => [(float)$client->latitude, (float)$client->longitude],
                 'meta' => [
-                    'color' => $color,
-                    'status' => $client->client_type
+                    'color' => $client->color_code ?? '#94a3b8', // Dynamic Color
+                    'status' => $client->status
                 ]
             ];
         });
